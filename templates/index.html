@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detektor Email Spam</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; max-width: 600px; width: 90%; }
+        h1 { color: #333; }
+        textarea { width: 100%; height: 150px; margin-bottom: 20px; padding: 10px; border-radius: 5px; border: 1px solid #ccc; font-size: 16px; box-sizing: border-box; }
+        button { background-color: #007bff; color: white; padding: 15px 30px; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; transition: background-color 0.3s; }
+        button:hover { background-color: #0056b3; }
+        #hasilPrediksi { margin-top: 20px; font-size: 20px; font-weight: bold; }
+        .spam { color: #dc3545; }
+        .ham { color: #28a745; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🤖 Cek Email Spam atau Bukan 🤖</h1>
+        <textarea id="emailText" placeholder="Masukkan isi email di sini..."></textarea>
+        <button onclick="kirimPrediksi()">Cek Sekarang!</button>
+        <div id="hasilPrediksi"></div>
+    </div>
+
+    <script>
+        async function kirimPrediksi() {
+            const textArea = document.getElementById('emailText');
+            const hasilDiv = document.getElementById('hasilPrediksi');
+            const emailTeks = textArea.value;
+
+            if (emailTeks.trim() === '') {
+                hasilDiv.innerHTML = 'Silakan masukkan teks email terlebih dahulu.';
+                return;
+            }
+
+            // Tampilkan status loading
+            hasilDiv.innerHTML = 'Menganalisis...';
+
+            // Kirim data ke backend Flask
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ 'email_text': emailTeks })
+            });
+
+            const data = await response.json();
+
+            // Tampilkan hasil
+            hasilDiv.innerHTML = `Hasil Prediksi: <span class="${data.prediction === 'Spam' ? 'spam' : 'ham'}">${data.prediction}</span>`;
+        }
+    </script>
+
+</body>
+</html>
